@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CIFAR-10 Image Classifier — handcrafted CNN-powered tool to classify images into 10 categories." />
+  <title>CIFAR-10 Classifier</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <div class="wrap">
+      <span class="nav-logo">CIFAR&#8209;10 / Classifier</span>
+      <div class="nav-right">
+        <span class="nav-tag">v1.0.0</span>
+        <div class="nav-dot" title="Server online"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-eyebrow reveal reveal-1">
+        <span class="eyebrow-line"></span>
+        <span class="eyebrow-text">Convolutional Neural Network</span>
+      </div>
+      <h1 class="hero-title reveal reveal-2">
+        See what the<br /><em>machine sees.</em>
+      </h1>
+      <div class="hero-bottom reveal reveal-3">
+        <p class="hero-desc">
+          Upload any photo and let the trained CNN model classify it across 10 real-world categories. Instant results, zero guesswork.
+        </p>
+        <div class="hero-meta">
+          <div class="hero-stat">
+            <span class="hero-stat-num">10</span>
+            <span class="hero-stat-label">Classes</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">32px</span>
+            <span class="hero-stat-label">Input Size</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">CNN</span>
+            <span class="hero-stat-label">Architecture</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-bg-text" aria-hidden="true">CIFAR</div>
+  </section>
+
+  <!-- ── MAIN ── -->
+  <main>
+    <div class="wrap">
+
+      <!-- ── LEFT: Upload Panel ── -->
+      <div class="panel-left reveal reveal-4">
+
+        <div class="section-heading">
+          <span class="section-num">01</span>
+          <span class="section-title">Upload Image</span>
+        </div>
+
+        <!-- Drop Zone -->
+        <div
+          id="drop-zone"
+          class="drop-zone"
+          role="button"
+          tabindex="0"
+          aria-label="Drop image here or click to browse"
+        >
+          <div class="drop-corner-tr" aria-hidden="true"></div>
+          <div class="drop-corner-bl" aria-hidden="true"></div>
+          <div class="drop-icon-wrap" aria-hidden="true">🖼️</div>
+          <p class="drop-main-text">Drop your image here</p>
+          <p class="drop-sub-text">or <span class="drop-browse" id="browse-link">browse files</span></p>
+          <p class="drop-formats">JPG · PNG · WEBP · GIF</p>
+          <input id="file-input" type="file" accept="image/*" aria-label="Image file input" />
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-wrap" id="preview-wrap">
+          <div class="preview-img-box">
+            <img id="preview-img" src="" alt="Preview" />
+            <span class="preview-tag">PREVIEW</span>
+          </div>
+          <div class="preview-info">
+            <div class="preview-filename" id="preview-filename"></div>
+            <div class="preview-filesize" id="preview-filesize"></div>
+            <div class="preview-ready-tag">Ready to classify</div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-box" id="loading-box" role="status" aria-live="polite">
+          <div class="loading-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="loading-text">Analysing image…</span>
+        </div>
+
+        <!-- Error -->
+        <div class="error-box" id="error-box" role="alert">
+          <div class="error-title">Classification failed</div>
+          <div class="error-body" id="error-body">Something went wrong.</div>
+        </div>
+
+        <!-- CTA -->
+        <button
+          id="btn-classify"
+          class="btn-classify"
+          disabled
+          aria-label="Classify the uploaded image"
+        >
+          Classify Image →
+        </button>
+
+      </div><!-- /panel-left -->
+
+      <!-- ── RIGHT: Results Panel ── -->
+      <div class="panel-right reveal reveal-5">
+
+        <div class="section-heading">
+          <span class="section-num">02</span>
+          <span class="section-title">Result</span>
+        </div>
+
+        <!-- Placeholder when no result -->
+        <div class="result-placeholder" id="result-placeholder" aria-hidden="true">
+          <div class="placeholder-icon">◎</div>
+          <p class="placeholder-text">Awaiting image upload</p>
+        </div>
+
+        <!-- Result section -->
+        <div class="result-section" id="result-section" aria-live="polite" aria-label="Classification result">
+
+          <!-- Predicted class hero -->
+          <div class="pred-hero">
+            <p class="pred-top-label">Predicted class</p>
+            <span class="pred-emoji" id="pred-emoji"></span>
+            <div class="pred-class-name" id="pred-class-name"></div>
+            <div class="confidence-row">
+              <div class="confidence-num" id="conf-num">0%</div>
+              <div class="confidence-meta">
+                <span class="conf-label">Confidence</span>
+                <div class="conf-bar-track">
+                  <div class="conf-bar-fill" id="conf-bar-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Probability bars -->
+          <p class="bars-section-label">All probabilities</p>
+          <div class="prob-list" id="prob-list" aria-label="Class probabilities"></div>
+
+          <!-- Reset -->
+          <button id="btn-reset" class="btn-reset" aria-label="Reset and upload a new image">
+            ← New Image
+          </button>
+
+        </div>
+
+      </div><!-- /panel-right -->
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="wrap">
+      <span class="footer-copy">© 2025 CIFAR-10 Classifier</span>
+      <div class="footer-stack">
+        <span>FastAPI</span> · <span>TensorFlow</span> · <span>CNN</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
